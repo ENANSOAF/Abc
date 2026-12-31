@@ -12,7 +12,7 @@ jobs:
           mkdir obj dex assets
           cp DuLichTheGioi.html assets/index.html
           curl -sSfL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o assets/three.min.js
-          javac -source 8 -target 8 -classpath $JAR -d obj Main.java
+          javac --release 8 -classpath $JAR -d obj Main.java
           $BT/d8 --min-api 24 --lib $JAR --output dex $(find obj -name '*.class')
           $BT/aapt package -f -M AndroidManifest.xml -A assets -I $JAR -F u.apk
           (cd dex && $BT/aapt add ../u.apk classes.dex)
