@@ -1,0 +1,189 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Du Lịch Thế Giới 3D</title>
+<style>body{margin:0;overflow:hidden;font:13px system-ui;color:#fff;touch-action:none;user-select:none;background:#102a38}
+#h,#m,#p,#mm{position:fixed;background:#102a38e6;border-radius:8px}#h{top:6px;left:6px;right:176px;padding:6px;pointer-events:none}#mm{top:6px;right:6px;width:160px;height:80px}
+#m{bottom:6px;left:6px;right:6px;padding:3px;white-space:nowrap;overflow-x:auto;touch-action:pan-x}#p{top:96px;bottom:56px;left:6px;right:6px;padding:6px;overflow:auto;display:none;touch-action:pan-y}
+button,input{font:inherit;padding:8px;margin:3px;border:0;border-radius:6px;background:#ffd166;color:#102a38}#p,#t{z-index:2}#wl{position:fixed;left:12px;bottom:58px;width:130px;height:130px;border-radius:50%;border:13px solid #222;box-sizing:border-box;background:linear-gradient(#222,#222) center/100% 12px no-repeat}#wl::after{content:'';position:absolute;left:46px;top:-13px;width:12px;height:13px;background:#ffd166}
+#ct,#gs,#tk{position:fixed;right:8px;bottom:58px}#ct button{width:58px;height:88px}#gs{left:8px;right:auto;bottom:194px}#tk{top:92px;bottom:auto}input{user-select:text}
+#t{display:none;position:fixed;top:6px;left:50px;right:50px;background:#102a38;border-radius:8px;padding:8px}#tl{max-height:35vh;overflow:auto;touch-action:pan-y}</style>
+<div id="h"></div><canvas id="mm" width="160" height="80"></canvas><div id="wl"></div><div id="ct"><button id="bc">Côn</button><button id="bb">Phanh</button><button id="bg">Ga</button></div><div id="gs"><button id="tm"></button><button id="gd">▼</button><b id="gv"></b><button id="gu">▲</button></div><button id="tk">💬 Nói chuyện</button><div id="t"><div id="tl"></div><input id="ti" placeholder="Nhập lời nói"><button onclick="say()">Gửi</button><button onclick="t.style.display='none'">Đóng</button></div><div id="p"></div><div id="m"></div>
+<script src="three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script>
+if(!window.THREE)h.textContent='Cần internet để tải thư viện 3D, hãy mở lại khi có mạng.';
+const DATA=`VND21,106,Chùa Một Cột;LAK18,103,Thạt Luổng;KHR12,105,Angkor Wat;THB14,101,Hoàng Cung;MMK20,96,Đền Bagan;MYR3,102,Tháp Petronas;SGD1,104,Marina Bay;IDR-6,107,Đền Borobudur;BND5,115;PHP15,121,Ruộng bậc thang Banaue;TL$-9,126;
+CNY40,116,Vạn Lý Trường Thành;MNT48,107;KPW39,126;KRW37,127,Cung Gyeongbok;JPY36,140,Núi Phú Sĩ;INR29,77,Taj Mahal;PKR34,73;BDT24,90;NPR28,85,Núi Everest;BTN27,90,Tu viện Hang Hổ;LKR7,80,Đá Sigiriya;MVR4,74;AFN35,69;
+IRR36,51,Phế tích Persepolis;IQD33,44,Thành Babylon;SYP34,37;LBP34,35;ILS32,35;PS!31,34;JOD31,37,Thành cổ Petra;SAR25,47,Al-Ula;YER15,44;OMR23,58;AED24,54,Tháp Burj Khalifa;QAR25,52;BHD26,50;KWD29,48;TRY41,29,Hagia Sophia;
+GEL42,45;AMD40,44;AZN40,50;KZT51,71;UZS41,69,Thành Samarkand;TMT38,58;KGS43,75;TJS38,69;CY€35,33;
+ISK64,-22;NOK60,11,Vịnh Geiranger;SEK59,18;FI€60,25;DKK56,13,Tượng Nàng tiên cá;GBP51,0,Tháp Big Ben;IE€53,-6;FR€49,2,Tháp Eiffel;MC€44,7;ES€41,2,Sagrada Família;PT€39,-9,Tháp Belém;AD€43,1;NL€52,5,Cối xay gió;BE€51,4;LU€50,6;DE€52,13,Cổng Brandenburg;CHF46,8,Núi Matterhorn;LI?47,10;AT€48,16;
+IT€43,13,Đấu trường La Mã;SM€44,12;VA€41,11,Nhà thờ Thánh Phêrô;MT€36,14;GR€38,24,Đền Parthenon;ALL41,20;MKD42,21;ME€43,19;BAM44,18;RSD45,21;HR€46,16;SI€46,14;HUF47,19;SK€49,17;CZK50,14,Lâu đài Praha;PLN52,21;LT€55,25;LV€57,24;EE€59,25;BYN54,28;UAH50,31;MDL47,29;RON44,26,Lâu đài Bran;BG€43,23;RUB56,38,Quảng trường Đỏ;
+EGP30,31,Kim tự tháp Giza;LYD33,13;TND37,10;DZD37,3;MAD32,-8,Chợ cổ Marrakech;MRU18,-16;ML&13,-8;NE&14,2;TD#12,15;SDG16,33,Kim tự tháp Meroë;SSP5,32;ERN15,39;DJF12,43;SOS2,45;ETB9,39,Đền đá Lalibela;KES-1,37,Maasai Mara;UGX0,33;RWF-2,30;BIF-4,29;TZS-6,36,Núi Kilimanjaro;
+CDF-2,23;CG#-4,15;GA#0,9;GQ#4,9;STN0,7;CM#4,12;CF#4,19;NGN9,7;BJ&7,2;TG&8,1;GHS6,0;CI&7,-5;LRD6,-11;SLE8,-13;GNF10,-12;GW&12,-15;SN&15,-17;GMD13,-17;CVE15,-24;BF&12,-2;
+AOA-9,13;ZMW-15,28,Thác Victoria;ZWG-18,31;MWK-14,34;MZN-26,33;BWP-25,26;NAD-23,17,Sa mạc Namib;ZAR-34,18,Núi Bàn;LSL-29,28;SZL-26,31;MGA-19,48,Hàng cây Baobab;KMF-12,43;SCR-5,55;MUR-20,58;
+USD41,-74,Tượng Nữ thần Tự do;CAD43,-79,Thác Niagara;MXN21,-89,Chichén Itzá;GTQ17,-90,Đền Tikal;BZD17,-88,Hố Xanh;HNL14,-87;SV$14,-89;NIO12,-86;CRC10,-84;PAB9,-80,Kênh đào Panama;CUP23,-82,Phố cổ Havana;JMD18,-77;HTG19,-72;DOP18,-70;BSD25,-77;BBD13,-59;TTD11,-61;AG%17,-62;DM%15,-61;GD%12,-62;KN%17,-63;LC%14,-61;VC%13,-61;
+COP5,-74;VES6,-62,Thác Angel;GYD7,-58;SRD6,-55;EC$0,-78;PEN-13,-73,Machu Picchu;BRL-23,-43,Tượng Chúa Cứu Thế;BOB-20,-68,Cánh đồng muối Uyuni;PYG-25,-58;UYU-35,-56;ARS-35,-59,Đài Obelisco;CLP-33,-71,Torres del Paine;
+AUD-34,151,Nhà hát Con Sò;NZD-37,175,Làng Hobbiton;PGK-9,147;FJD-18,178;SBD-9,160;VUV-18,168;WST-14,-172;TOP-21,-175;KI*1,173;TV*-9,179;NR*-1,167;FM$7,158;MH$7,171;PW$7,134`;
+const CUR={'€':'EUR',$:'USD','&':'XOF','#':'XAF','%':'XCD','*':'AUD','!':'ILS','?':'CHF'},S=25,DN=new Intl.DisplayNames('vi',{type:'region'}),CN=new Intl.DisplayNames('vi',{type:'currency'});
+const P=DATA.split(/;\s*/).map(e=>{const[a,o,l]=e.split(','),cc=a.slice(0,2),c=a[2];return{t:0,cc,n:DN.of(cc),l,cur:CUR[c]||cc+c,x:o*S,z:-a.slice(3)*S}});
+[[1,'Cảng Hải Phòng,20.8,107.6;Cảng Đà Nẵng,16.1,108.6;Cảng Cát Lái,10.4,107;Cảng Singapore,0.6,103.6;Cảng Thượng Hải,31,122;Cảng Busan,35,129.5;Cảng Tokyo,35,140.8;Cảng Mumbai,19,72.5;Cảng Jebel Ali,25.6,55;Cảng Rotterdam,52,3.4;Cảng Hamburg,54,9.5;Cảng Alexandria,31.6,29.5;Cảng Durban,-30,31.5;Cảng Santos,-24.5,-46;Cảng Los Angeles,34,-119;Cảng New York,40,-73;Cảng Sydney,-34,152'],
+[2,'Cửa khẩu Hữu Nghị,22,107;Cửa khẩu Lào Cai,22.6,104;Cửa khẩu Mộc Bài,11.2,106;Cửa khẩu Lao Bảo,16.6,106.6;Cửa khẩu Cầu Treo,18.4,105;Cửa khẩu Aranyaprathet,13.7,102.6;Cửa khẩu Woodlands,1.8,103.4;Cửa khẩu Wagah,31.6,74.6;Cửa khẩu Khorgos,44,80;Cửa khẩu Tijuana,32.5,-117;Đèo Brenner,47,11.5;Cửa khẩu Beitbridge,-22,30']]
+.forEach(([t,d])=>d.split(';').forEach(e=>{const[n,a,o]=e.split(',');P.push({t,n,x:o*S,z:-a*S})}));
+'Vịnh Hạ Long,20.5,108.5,1;Cột cờ Lũng Cú,24,105;Đỉnh Fansipan,22.5,102.5;Cố đô Huế,17.2,108;Cầu Vàng,15,107.5;Phố cổ Hội An,14.5,109.5;Landmark 81,12.5,108.5;Chợ Bến Thành,11.8,107.2;Chợ nổi Cái Răng,9,105.5,1'.split(';').forEach(e=>{const[n,a,o,w]=e.split(',');P.push({t:3,cc:'VN',n,l:n,w,x:o*S,z:-a*S})});
+const LAND=['-168,66 -100,72 -55,52 -80,25 -82,9 -105,20 -125,40','-80,9 -50,0 -35,-7 -58,-38 -72,-53 -70,-18 -81,-5','-17,15 -6,36 32,31 51,12 40,-15 19,-35 9,4 -9,5','-10,36 -10,44 -5,58 30,70 100,77 180,66 140,50 127,35 122,31 110,21 106.7,20.7 106,19 108.5,16 109.5,12 105,8.6 104.5,10.4 100,13.5 100,7 103.5,1.3 99,8 97,17 90,22 77,8 67,25 43,12 32,31 26,40 12,38','113,-22 131,-11 153,-25 147,-39 115,-35'].map(t=>t.split(' ').map(q=>q.split(',')));
+const E={VN:'Tết Nguyên Đán',ES:'World Cup',PT:'World Cup',MA:'World Cup',US:'Olympic',BR:'Carnival',DE:'Oktoberfest',FR:'Tour de France',MC:'Đua xe F1',GB:'Wimbledon',MY:'SEA Games',SA:'World Expo',QA:'Asian Games',AU:'Australian Open',JP:'Lễ hội hoa anh đào',TH:'Té nước Songkran',IN:'Lễ hội Holi'};
+const RT={VND:26000,THB:33,MYR:4.2,SGD:1.3,IDR:16500,PHP:58,KHR:4000,LAK:21600,CNY:7.1,JPY:150,KRW:1400,INR:88,AED:3.67,SAR:3.75,TRY:42,RUB:80,EUR:.86,GBP:.75,CHF:.8,SEK:9.4,NOK:10,DKK:6.4,PLN:3.7,EGP:48,ZAR:17,KES:129,MAD:9.2,NGN:1450,CAD:1.4,MXN:18,BRL:5.4,ARS:1450,CLP:950,COP:3800,PEN:3.4,AUD:1.5,NZD:1.7};
+// tên, màu, tốc độ, giá, rộng, cao, dài
+const V=[['Ô tô',0xe63946,60,0,3,1.2,5],['Xe máy',0xffbe0b,75,200,1,1,3],['Xe buýt',0x06d6a0,80,500,3.4,2.8,9],['Xe tải',0x8338ec,85,900,3.6,3,10],['Xe địa hình',0x3a5a40,100,1500,3.6,1.8,5],['Siêu xe',0xff006e,140,4000,3.4,.8,5.5],['Tàu cao tốc',0xf1faee,190,8000,3,2.4,15],['Máy bay',0x90e0ef,300,15000,2,2,10],['Thuyền máy',0xf77f00,90,0,3,1,7],['Du thuyền',0xffffff,140,5000,5,1.6,12]];
+// tên, hệ số công, số nước cần, loại điểm đến
+const J=[['Tài xế taxi',.2,0],['Shipper',.25,3],['Tài xế container',.3,5,1],['Hướng dẫn viên',.3,6],['Cán bộ hải quan',.35,8,2],['Đầu bếp',.35,10],['Giáo viên',.35,15],['Bác sĩ',.4,20],['Kỹ sư',.45,25],['Nhiếp ảnh gia',.5,30],['Phóng viên thể thao',.55,40],['Nhà khảo cổ',.6,60],['Nhà ngoại giao',.8,100]];
+const A=[['Khởi hành','c',1],['Đi 10 nước','c',10],['Đi 50 nước','c',50],['Đi 100 nước','c',100],['Đủ 195 nước','c',195],['Qua 5 cửa khẩu','g',5],['Ghé 10 cảng biển','p',10],['Làm xong 20 việc','j',20],['Đại gia 100.000 USD','m',100000],['Đủ bộ xe và thuyền','v',10],['Đủ địa danh Việt Nam','d',9]];
+let s={usd:0,v:0,b:8,at:1,own:[0,8],job:0,seen:[],ach:[],jobs:0,x:106*S,z:-21*S,cur:0,g:1,goal:-1,pay:0};
+try{Object.assign(s,JSON.parse(localStorage.w3||'{}'))}catch(e){}
+const save=()=>{try{localStorage.w3=JSON.stringify(s)}catch(e){}};
+const num=v=>Math.round(v).toLocaleString('vi'),money=u=>{const c=P[s.cur].cur,r=RT[c];return r?num(u*r)+' '+c:num(u)+' USD'};
+const cnt=t=>s.seen.filter(k=>P[k].t==t).length;
+const T=THREE,R=new T.WebGLRenderer({antialias:true}),W=new T.Scene,cam=new T.PerspectiveCamera(65,1,1,800);
+document.body.prepend(R.domElement);W.background=new T.Color(0x9fd3f0);W.fog=new T.Fog(0x9fd3f0,150,800);
+W.add(new T.HemisphereLight(0xffffff,0x557755,1));const dl=new T.DirectionalLight(0xffffff,.5);dl.position.set(1,2,1);W.add(dl);
+const M=c=>new T.MeshLambertMaterial({color:c}),mesh=(geo,mat,x,y,z,par=W)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);par.add(o);return o},box=(a,b,c)=>new T.BoxGeometry(a,b,c);
+mesh(new T.PlaneGeometry(14000,9000).rotateX(-Math.PI/2),M(0x1d6fa5),0,-1,0);
+for(const q of LAND)mesh(new T.ShapeGeometry(new T.Shape(q.map(([a,b])=>new T.Vector2(a*S,b*S)))).rotateX(-Math.PI/2),M(0x5c9e5a),0,-.6,0);
+// InstancedMesh: hàng nghìn vật thể chỉ tốn vài lệnh vẽ
+function inst(geo,color,n,f){const im=new T.InstancedMesh(geo,M(color),n),d=new T.Object3D;for(let i=0;i<n;i++){f(d,i);d.updateMatrix();im.setMatrixAt(i,d.matrix)}im.frustumCulled=false;W.add(im)}
+const LP=P.filter(q=>!q.w),around=(n,f)=>(d,i)=>f(d,LP[i/n|0],i);
+inst(new T.CircleGeometry(30,12).rotateX(-Math.PI/2),0x6aad5c,LP.length,around(1,(d,q)=>d.position.set(q.x,-.4,q.z)));
+inst(new T.ConeGeometry(2,6,5),0x2d6a4f,LP.length*6,around(6,(d,q,i)=>{const a=i*2.4,r=18+i%5*2.5;d.position.set(q.x+Math.cos(a)*r,2.5,q.z+Math.sin(a)*r)}));
+inst(box(4,1,4),0xf4a261,LP.length*3,around(3,(d,q,i)=>{const y=3+i%4*2,a=i*1.7;d.position.set(q.x+Math.cos(a)*25,y/2,q.z+Math.sin(a)*25);d.scale.set(1,y,1)}));
+inst(new T.CylinderGeometry(.9,1.2,3,8),0x3a86ff,LP.length,around(1,(d,q)=>d.position.set(q.x+9,1.5,q.z)));
+inst(new T.SphereGeometry(.9,8,6),0xffcdb2,LP.length,around(1,(d,q)=>d.position.set(q.x+9,3.8,q.z)));
+const GE={py:new T.ConeGeometry(9,11,4),mt:new T.ConeGeometry(14,18,8),sn:new T.ConeGeometry(4.1,5.2,8),tw:new T.CylinderGeometry(1,3,20,6),bd:box(11,6,8),rf:new T.ConeGeometry(8,4,4),po:box(.8,10,.8),fl:box(5,3,.3),bar:box(17,1.5,1)};
+const stone=M(0xe9c46a),white=M(0xffffff),red=M(0xd62828),gray=M(0x6c757d);
+const PC={w:0xf8f9fa,s:0xd9b26f,r:0xc1121f,g:0x8d99ae,k:0x343a40,y:0xffc300,n:0x2d6a4f,o:0xe76f51,u:0x4895ef,t:0x76c893,b:0x7f5539},MAT={};for(const k in PC)MAT[k]=M(PC[k]);
+const SH={b:box(1,1,1),c:new T.CylinderGeometry(.5,.5,1,10),n:new T.ConeGeometry(.5,1,10),s:new T.SphereGeometry(.5,10,8),p:new T.ConeGeometry(.707,1,4).rotateY(Math.PI/4),t:new T.CylinderGeometry(.42,.707,1,4).rotateY(Math.PI/4)};
+// Mỗi phần: hình, màu, x, đáy y, z, rộng, cao, sâu. Chữ hoa = nhân đối xứng, o = vòng cột
+const D3={
+'Chùa Một Cột':'bu0,0,0,20,.4;cg0,0,0,2.4,6;bb0,6,0,9,1;br0,7,0,7,4;pk0,11,0,12,4;sy0,14.6,0,1.2,1.6',
+'Vịnh Hạ Long':'ng-16,-1,0,9,15;nn-4,-1,-12,13,21;ng10,-1,-6,8,12;nn17,-1,8,11,16;bb3,-1,9,4,2,10;bo3,1,8,.4,9,5;bo3,1,13,.4,6,3',
+'Cột cờ Lũng Cú':'nn0,0,0,26,9;cw0,8,0,5,8;cg0,16,0,.6,11;br3.3,23,0,6,4,.4;sy3.3,24.4,0,1.3,1.3,.8',
+'Đỉnh Fansipan':'ng0,0,0,30,22;nn-12,0,5,18,12;nw0,17,0,7,5.2;cg0,22,0,.4,4;br1.6,23.5,0,3,2,.3',
+'Cố đô Huế':'bg0,0,0,26,6,10;Bk7,0,5,3,4,.4;bk0,0,5.1,4,5,.4;br0,6,0,16,3,7;py0,9,0,19,3,9;br0,11,0,8,3,5;py0,14,0,11,3,7',
+'Cầu Vàng':'by0,9,0,36,1,5;By0,10,2.4,36,.7,.4;Cg10,0,0,4,7;Sg10,6,0,7,3.4;Cg10,7,3.4,1.4,5;Cg13,7,2,1.2,4',
+'Phố cổ Hội An':'by-9,0,0,8,6;by0,0,0,8,7;by9,0,0,8,6;pb-9,6,0,9,3;pb0,7,0,9,3;pb9,6,0,9,3;Sr4.5,4,5,1.5,2;Sy13,4,5,1.5,2;bu0,0,9,30,.3,5',
+'Landmark 81':'bu0,0,0,9,16;bu-2,16,0,5,9;bw2.5,16,0,4,5;bu-2,25,0,3,9;cw-2,34,0,.6,9',
+'Chợ Bến Thành':'by0,0,0,24,6,12;pr0,6,0,26,4,14;by0,0,7,7,13,3;sw0,8,8.6,3,3,.6;pr0,13,7,9,3,5;Bk7,0,6,4,4,.4',
+'Chợ nổi Cái Răng':'bb-9,-1,0,9,2,3.5;bb4,-1,7,9,2,3.5;bb7,-1,-6,9,2,3.5;pr-9,1,0,4,2.4,3;pn4,1,7,4,2.4,3;so7,1,-6,2.4,2;cb-7,1,0,.3,6',
+'Tháp Eiffel':'Bk6,0,6,2.4,8;bk0,8,0,15,1.2;tk0,9,0,11,10;bk0,19,0,9,1;tk0,20,0,6,10;tk0,30,0,3,8;cg0,38,0,.6,7',
+'Kim tự tháp Giza':'ps-7,0,-4,20,14;ps11,0,0,14,10;ps21,0,9,9,6;bs-2,0,13,9,3,3.4;ss2.5,2,13,3.2;bs3.5,0,13,3,1,4',
+'Tượng Nữ thần Tự do':'bs0,0,0,11,4;bw0,4,0,7,6;tt0,10,0,4.5,10;st0,19.6,0,2.8;ny0,22,0,3.4,1.6;ct2.6,17,0,1,8;sy2.6,24.6,0,2,2.6',
+'Tháp Big Ben':'bs0,0,0,6,22;bw0,22,0,7,6;sk0,23,3.4,4.4,4,.5;sw0,23.4,3.6,3.4,3.2,.5;pk0,28,0,8,8;bs11,0,0,15,8,6;ps11,8,0,15,3,6',
+'Đấu trường La Mã':'os0,0,0,13,5,1.6;os0,5,0,13,1.4,4.6;os0,6.4,0,13,4,1.6;os0,10.4,0,13,1.4,4.6',
+'Taj Mahal':'bw0,0,0,24,2;bw0,2,0,13,8;bk0,2,6.5,4,6,.4;sw0,8,0,9,10;cy0,17.5,0,.4,3;Cw10,2,10,1.6,16;Sw10,17,10,2.4;Sw4.5,9,4.5,3.2,4',
+'Núi Phú Sĩ':'ng0,0,0,36,22;nw0,15.5,0,11,6.7;cr-4,0,18,1,8;cr4,0,18,1,8;br0,8,18,11,1,1.2;br0,6,18,9,.6,.8',
+'Vạn Lý Trường Thành':'bs0,0,0,34,5,3;Bs14,0,0,6,10;bs0,0,0,6,11;Bk14,10,0,7,1;bk0,11,0,7,1;bs17,0,-9,3,5,18;bs17,0,-19,6,10;ng-4,-1,-12,24,9',
+'Nhà hát Con Sò':'bs0,0,0,26,2,13;nw-8,2,0,8,11;nw0,2,0,10,15;nw8,2,0,8,9;bu0,-.5,9,34,.8,6',
+'Tượng Chúa Cứu Thế':'nn0,0,0,32,16;bg0,14,0,4,2;cw0,16,0,2.2,9;bw0,22,0,13,1.5,1.6;sw0,25,0,2.4',
+'Tháp Petronas':'Cg5,0,0,6,24;Cg5,24,0,4,6;Ng5,30,0,3,7;bg0,14,0,5,1,2',
+'Angkor Wat':'bs0,0,0,26,3,18;bs0,3,0,18,2,13;ns0,5,0,7,15;Ns7,5,5,4.5,10;bu0,-.4,0,34,.6,26',
+'Tháp Burj Khalifa':'cg0,0,0,9,16;cg0,16,0,6,13;cg0,29,0,3.6,10;cw0,39,0,.8,10'};
+function draw(def,X,Z){let top=20;for(const part of def.split(';')){const k=part[0].toLowerCase(),two=part[0]!=k,m=MAT[part[1]],[x,y,z,w,h=w,d=w]=part.slice(2).split(',').map(Number);top=Math.max(top,y+h);
+if(k=='o')for(let i=0;i<20;i++){const a=i*Math.PI/10,o=mesh(SH.b,m,X+x+Math.cos(a)*w,y+h/2,Z+z+Math.sin(a)*w);o.scale.set(1.5,h,d);o.rotation.y=-a}
+else for(const i of two&&x?[x,-x]:[x])for(const j of two&&z?[z,-z]:[z])mesh(SH[k],m,X+i,y+h/2,Z+j).scale.set(w,h,d)}return top}
+function build(q){const z=q.t==2?q.z:q.z-14,add=(k,mat,y,dx=0)=>mesh(GE[k],mat,q.x+dx,y,z),l=q.l||'';
+let top=20;if(D3[l])top=draw(D3[l],q.x,z);else if(q.t==1){add('tw',red,10,-9);add('fl',red,20,-6);add('bd',gray,3,6)}
+else if(q.t==2){add('po',white,5,-8);add('po',white,5,8);add('bar',red,10)}
+else if(/Kim tự/.test(l))add('py',stone,5.5);
+else if(/Núi|Torres/.test(l)){add('mt',gray,9);add('sn',white,15.4)}
+else if(/Tháp|Đài|Tượng/.test(l))add('tw',stone,10);
+else if(l){add('bd',white,3);add('rf',red,8).rotation.y=Math.PI/4}
+else{add('po',gray,5);add('fl',red,8.5,2.8)}
+const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.textAlign='center';g.fillStyle='#102a38cc';g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='bold 24px system-ui';g.fillText(q.n,128,28,250);g.font='18px system-ui';g.fillText(q.t==3?'Việt Nam':l,128,53,250);
+const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));sp.position.set(q.x,top+4,z);sp.scale.set(26,6.5,1);W.add(sp)}
+P.forEach(build);
+function car(i){const[,col,,,w,y,l]=V[i],o=new T.Group,wheel=new T.CylinderGeometry(.8,.8,.5,10).rotateZ(Math.PI/2),blk=M(0x222222),paint=M(col);
+mesh(box(w,y,l),paint,0,.8+y/2,0,o);mesh(box(w*.85,y*.6,l*.45),M(0xbde0fe),0,.8+y*1.3,-l*.08,o);
+if(i<8){for(const a of i==1?[0]:[-w/2,w/2])for(const b of[-l*.32,l*.32])mesh(wheel,blk,a,.8,b,o)}else mesh(new T.ConeGeometry(w*.7,w,4).rotateX(Math.PI/2),paint,0,.8+y/2,l/2+w/2,o).scale.y=y/w;
+if(i==7)mesh(box(16,.3,2.5),paint,0,.8+y/2,0,o);
+W.add(o);return o}
+let act=s.v,wa=0,wid=null,wang=0,gear=s.at?1:0,stall=0,me=car(s.v),hd=Math.PI,spd=0,touch=null,nav=-1,near=-1,tab=-1,timer,hip='',net='',frame=0,hud='',last=0,msg='Xoay vô lăng để lái, giữ Ga để chạy, chạy xuống biển sẽ thành thuyền';
+const K={},others={},id='P'+(Math.random()*1e5|0),mg=mm.getContext('2d');
+const arrow=mesh(new T.ConeGeometry(1,3.5,8).rotateX(Math.PI/2),M(0xff3366),0,0,0);
+const wet=(x,z)=>{const a=x/S,b=-z/S;return !LAND.some(q=>{let c=0;for(let i=0,j=q.length-1;i<q.length;j=i++){const[x1,y1]=q[i],[x2,y2]=q[j];if(y1>b!=y2>b&&a<(x2-x1)*(b-y1)/(y2-y1)+ +x1)c=!c}return c})&&P.every(q=>q.w||Math.hypot(q.x-x,q.z-z)>30)};
+function newGoal(){const t=J[s.job][3]||0;let d;do{s.goal=Math.random()*P.length|0;d=Math.hypot(P[s.goal].x-s.x,P[s.goal].z-s.z)}while(P[s.goal].t!=t||d<60);s.pay=Math.round(d*J[s.job][1])}
+if(s.goal<0)newGoal();
+function arrive(i){const q=P[i],e=E[q.cc];msg=q.n+(q.l?': '+q.l:'');
+if(q.t==0){s.cur=i;msg+=' | Tiền: '+CN.of(q.cur)}
+if(q.t==1)msg+=' | Mở mục Cảng để đi tàu';if(q.t==2)msg+=' | Đã làm thủ tục hải quan';
+if(e)msg+=' | Sự kiện: '+e;
+if(!s.seen.includes(i)){s.seen.push(i);s.usd+=e?400:100}
+if(i==s.goal){s.usd+=s.pay;s.jobs++;msg+=' | Xong việc +'+money(s.pay);newGoal()}
+if(i==nav)nav=-1;
+const st={c:cnt(0),p:cnt(1),g:cnt(2),j:s.jobs,m:s.usd,v:s.own.length,d:cnt(3)};
+A.forEach(([n,k,v],j)=>{if(!s.ach.includes(j)&&st[k]>=v){s.ach.push(j);s.usd+=500;msg+=' | 🏆 '+n}});save()}
+function loop(now){const dt=Math.min((now-last)/1000,.05)||0;last=now;
+const a=s.v!=7&&wet(s.x,s.z)?s.b:s.v;if(a!=act){act=a;W.remove(me);me=car(a);if(a>7&&gear>1)gear=1}
+if(wid==null)wa*=1-Math.min(1,dt*6);if(K.ArrowLeft)wa=Math.max(-135,wa-400*dt);if(K.ArrowRight)wa=Math.min(135,wa+400*dt);wl.style.transform=`rotate(${wa}deg)`;
+const boat=a>7,auto=s.at||boat,cl=!auto&&K.Shift,vm=V[a][2],gas=K.ArrowUp&&!stall;let tg=null,rate=1.2;
+if(cl)stall=0;
+if(auto){if(gas&&gear)tg=gear<0?-vm*.25:vm}
+else if(gear&&!cl){const lim=gear<0?-vm*.2:vm*[.25,.45,.65,.82,1][gear-1];if(gas){tg=lim;rate=[2.2,1.7,1.3,1,.8][Math.abs(gear)-1]}else if(Math.abs(spd)>Math.abs(lim))tg=lim}
+spd+=tg==null?-spd*dt*(boat?.8:.35):(tg-spd)*Math.min(1,dt*rate);
+if(K.ArrowDown)spd-=Math.sign(spd)*Math.min(Math.abs(spd),vm*1.5*dt);
+if(gas&&!gear)msg=auto?'Đang số N: bấm ▲':'Đang số N: giữ Côn rồi bấm ▲';
+if(!auto&&gear&&!cl&&!stall&&Math.abs(spd)<vm*.06&&(K.ArrowDown||gas&&gear>2)){stall=1;msg='Chết máy! Đạp côn để nổ lại'}
+hd-=wa/135*dt*2.2*Math.max(-1,Math.min(1,spd/30));
+s.x=((s.x+Math.sin(hd)*spd*dt+4500)%9000+9000)%9000-4500;s.z=Math.max(-2250,Math.min(2250,s.z+Math.cos(hd)*spd*dt));
+let i=-1,best=22;P.forEach((q,k)=>{const d=Math.hypot(q.x-s.x,q.z-s.z);if(d<best){best=d;i=k}});
+if(i>=0&&i!=near)arrive(i);near=i;
+const py=me.position.y+((act>7?-1:act==7&&Math.abs(spd)>80?22:0)-me.position.y)*.04,fx=Math.sin(hd),fz=Math.cos(hd),g=P[nav>=0?nav:s.goal];
+me.position.set(s.x,py,s.z);me.rotation.y=hd;
+cam.position.set(s.x-fx*22,py+11,s.z-fz*22);cam.lookAt(s.x+fx*10,py+3,s.z+fz*10);
+arrow.position.set(s.x,py+8,s.z);arrow.lookAt(g.x,py+8,g.z);
+if(frame++%8==0){const u=`<b>${money(s.usd)}</b> | ${P[s.cur].n} | ${num(Math.abs(spd)*1.5)} km/h | Hộ chiếu ${cnt(0)}/195<br>${J[s.job][0]}: đến ${P[s.goal].n}, công ${money(s.pay)}<br>📍 ${g.n}: ${num(Math.hypot(g.x-s.x,g.z-s.z)/S*111)} km<br>${msg}<br>${hip} ${net}`;
+if(u!=hud)h.innerHTML=hud=u;
+gv.textContent=stall?'✖':gear<0?'R':!gear?'N':s.at||act>7?'D':gear;bc.style.display=s.at||act>7?'none':'';tm.textContent=s.at?'Tự động':'Số sàn';tk.style.display=near>=0?'':'none';
+const X=v=>(v+4500)/56.25,Y=v=>(v+2250)/56.25;mg.fillStyle='#1d6fa5';mg.fillRect(0,0,160,80);mg.fillStyle='#6aad5c';
+for(const q of LAND){mg.beginPath();for(const[a,b]of q)mg.lineTo(X(a*S),Y(-b*S));mg.fill()}
+mg.fillStyle='#ff3366';mg.fillRect(X(g.x)-3,Y(g.z)-3,6,6);mg.fillStyle='#fff';mg.fillRect(X(s.x)-2,Y(s.z)-2,4,4)}
+R.render(W,cam);requestAnimationFrame(loop)}
+m.innerHTML=['Xe','Nghề','Hộ chiếu','Thành tựu','Cảng','Đồ hoạ','LAN'].map((n,i)=>`<button onclick="menu(${i})">${n}</button>`).join('');
+function menu(t){tab=tab==t?-1:t;render()}
+function render(){p.style.display=tab<0?'none':'block';if(tab<0)return;
+const b=(f,t)=>`<button onclick="${f}">${t}</button>`;
+p.innerHTML=[
+()=>V.map((v,i)=>b(`buy(${i})`,v[0]+' '+(s.v==i||s.b==i?'✓':s.own.includes(i)?'':money(v[3])))),
+()=>J.map((j,i)=>b(`work(${i})`,j[0]+(s.job==i?' ✓':cnt(0)<j[2]?` 🔒 ${j[2]} nước`:''))),
+()=>['Chạm một điểm để chỉ đường tới đó.<br>',...P.map((q,i)=>b(`go(${i})`,(s.seen.includes(i)?'✅ ':'')+q.n+(q.l?' - '+q.l:'')))],
+()=>A.map(([n],i)=>`<div>${s.ach.includes(i)?'🏆':'🔒'} ${n}</div>`),
+()=>P[near]?.t==1?P.map((q,i)=>q.t==1&&i!=near?b(`sail(${i})`,q.n+' (50 USD)'):''):['Hãy lái đến một cảng biển để đi tàu.'],
+()=>['Thấp','Vừa','Cao'].map((n,i)=>b(`gfx(${i})`,n+(s.g==i?' ✓':''))),
+()=>[window.App?b('host()','Tạo phòng'):'Tạo phòng chỉ có trong bản APK. ','<input id="ip" placeholder="IP chủ phòng">'+b('join(ip.value)','Vào phòng')]
+][tab]().join('')}
+function buy(i){if(!s.own.includes(i)){if(s.usd<V[i][3]){msg='Chưa đủ tiền';return}s.usd-=V[i][3];s.own.push(i)}i>7?s.b=i:s.v=i;act=-1;save();render()}
+function work(i){if(cnt(0)<J[i][2])return;s.job=i;newGoal();save();render()}
+function go(i){nav=i;tab=-1;render()}
+function sail(i){if(s.usd<50){msg='Chưa đủ tiền';return}s.usd-=50;s.x=P[i].x;s.z=P[i].z;tab=-1;render()}
+function gfx(i){s.g=i;R.setPixelRatio([.6,1,Math.min(devicePixelRatio,2)][i]);R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;W.fog.far=cam.far=[400,800,1600][i];cam.updateProjectionMatrix();save();render()}
+function host(){hip='IP phòng: '+App.host();join('127.0.0.1')}
+function join(a){clearInterval(timer);timer=setInterval(()=>fetch(`http://${a}:8765/?`+encodeURIComponent([id,s.x|0,s.z|0,act,hd.toFixed(2)].join(';'))).then(r=>r.text()).then(t=>{const on={};
+for(const l of t.split('\n')){const[n,x,z,v,r]=l.split(';');if(!n||n==id||!V[v])continue;on[n]=1;let o=others[n];if(!o||o.v!=v){o&&W.remove(o.m);o=others[n]={v,m:car(+v)}}o.m.position.set(+x,0,+z);o.m.rotation.y=+r}
+for(const n in others)if(!on[n]){W.remove(others[n].m);delete others[n]}net=`(${Object.keys(on).length+1} người chơi)`}).catch(()=>net='Không kết nối được phòng'),150);tab=-1;render()}
+const hold=(el,k)=>{el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);K[k]=1};el.onpointerup=el.onpointercancel=()=>K[k]=0};
+hold(bg,'ArrowUp');hold(bb,'ArrowDown');hold(bc,'Shift');
+const ang=e=>{const r=wl.getBoundingClientRect();return Math.atan2(e.clientY-r.y-r.height/2,e.clientX-r.x-r.width/2)*180/Math.PI};
+wl.onpointerdown=e=>{wl.setPointerCapture(e.pointerId);wid=e.pointerId;wang=ang(e)};
+wl.onpointermove=e=>{if(e.pointerId!=wid)return;const a=ang(e),d=(a-wang+540)%360-180;wang=a;wa=Math.max(-135,Math.min(135,wa+d))};
+wl.onpointerup=wl.onpointercancel=()=>wid=null;
+function shift(d){const auto=s.at||act>7;if(!auto&&!K.Shift){msg='Giữ Côn rồi mới sang số';return}gear=Math.max(-1,Math.min(auto?1:5,gear+d))}
+gu.onpointerdown=()=>shift(1);gd.onpointerdown=()=>shift(-1);
+tm.onpointerdown=()=>{s.at=s.at?0:1;gear=s.at?1:0;stall=0;save()};
+// NPC trò chuyện qua Groq. Key do người chơi dán vào, chỉ lưu trên máy
+let hist=[],npc=0;
+const key=v=>{try{return v?localStorage.gk=v:localStorage.gk}catch(e){}};
+function add(who,txt){const d=document.createElement('div');d.textContent=who+': '+txt;tl.append(d);tl.scrollTop=1e5}
+tk.onclick=()=>{npc=near;if(npc<0)return;hist=[];tl.textContent='';t.style.display='block';key()?ask('Xin chào!'):add('Hệ thống','Dán key Groq vào ô dưới rồi bấm Gửi. Key chỉ lưu trên máy này.')};
+function say(){const v=ti.value.trim();if(!v)return;ti.value='';if(v.startsWith('gsk_')){key(v);add('Hệ thống','Đã lưu key.');ask('Xin chào!')}else{add('Bạn',v);ask(v)}}
+function ask(v){if(!key())return add('Hệ thống','Chưa có key Groq.');const q=P[npc],role=['Người dân','Thủy thủ','Cán bộ hải quan','Hướng dẫn viên'][q.t];hist.push({role:'user',content:v});
+fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key()},body:JSON.stringify({model:'openai/gpt-oss-20b',reasoning_effort:'low',max_completion_tokens:800,messages:[{role:'system',content:`Bạn là NPC "${role}" tại ${q.n}${q.cc?', '+DN.of(q.cc):''} trong game lái xe du lịch. Nói tiếng Việt, đúng vai, thân thiện, 1-3 câu, phù hợp mọi lứa tuổi. Người chơi đang đi ${V[Math.max(0,act)][0]} và đã thăm ${cnt(0)} nước.`},...hist.slice(-8)]})})
+.then(r=>r.json()).then(j=>{const c=j.choices?.[0].message.content;if(!c)throw Error(j.error?.message||'NPC không trả lời');hist.push({role:'assistant',content:c});add(role,c)}).catch(e=>add('Lỗi',e.message))}
+onkeydown=e=>{if(e.target==ti){if(e.key=='Enter')say();return}K[e.key]=1;if(e.key=='e')shift(1);if(e.key=='q')shift(-1)};onkeyup=e=>K[e.key]=0;
+onresize=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+gfx(s.g);requestAnimationFrame(loop);
+</script>
