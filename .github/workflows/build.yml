@@ -6,8 +6,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
-          BT=$ANDROID_HOME/build-tools/34.0.0
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;35.0.0" > /dev/null
+          BT=$ANDROID_HOME/build-tools/35.0.0
           JAR=$ANDROID_HOME/platforms/android-34/android.jar
           mkdir obj dex assets
           cp DuLichTheGioi.html assets/index.html
